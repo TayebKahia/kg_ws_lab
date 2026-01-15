@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entity Not Found - E-Tourism KG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .error-container {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border-radius: 1rem;
+            margin-top: 2rem;
+        }
+        .error-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .error-title {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .error-message {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        .error-uri {
+            font-family: monospace;
+            background: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🗺️</span>
+            <h1>E-Tourism KG Explorer</h1>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="error-container">
+            <div class="error-icon">🔍</div>
+            <h1 class="error-title">Entity Not Found</h1>
+            <p class="error-message">
+                The entity you're looking for doesn't exist in the Knowledge Graph.
+            </p>
+            <p class="error-uri">{{ entity_id }}</p>
+            <div style="margin-top: 2rem;">
+                <a href="/browse" class="btn-primary" style="text-decoration: none; display: inline-block;">
+                    Browse All Entities
+                </a>
+                <a href="/" class="btn-primary" style="text-decoration: none; display: inline-block; margin-left: 1rem; background: var(--bg-hover);">
+                    🏠 Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

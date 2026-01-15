@@ -1,0 +1,539 @@
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning}
+
+% Page geometry
+\geometry{margin=2.5cm}
+
+% Colors
+\definecolor{codegreen}{rgb}{0.2,0.6,0.2}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.97}
+\definecolor{primary}{RGB}{37,99,235}
+
+% Code listing style
+\lstdefinestyle{sparqlstyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{primary}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{codegray}
+}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{blue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    numbers=left,
+    numbersep=5pt,
+    frame=single,
+    rulecolor=\color{codegray}
+}
+
+\lstset{style=sparqlstyle}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Knowledge Graph \& Web Semantics}
+\lhead{TP2 -- E-Tourism}
+\rfoot{Page \thepage}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={E-Tourism Knowledge Graph Lab Report},
+    pdfauthor={Student Name}
+}
+
+% Title
+\title{
+    \vspace{-1cm}
+    \textbf{TP2: E-Tourism Knowledge Graph} \\[0.3cm]
+    \large Knowledge Graph \& Web Semantics Lab Report
+}
+\author{
+    \textbf{Student Name} \\
+    Department of Computer Science \\
+    \texttt{student.email@univ.edu}
+}
+\date{January 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+% Abstract
+\begin{abstract}
+This report presents the design and implementation of an e-Tourism Knowledge Graph (KG) for Algeria, developed as part of the Knowledge Graph \& Web Semantics laboratory course. The project demonstrates end-to-end KG construction including ontology design (T-Box), instance creation (A-Box), SPARQL query execution, and a web-based visualization interface. Key features include federated queries to Wikidata for Linked Open Data integration, an interactive graph visualization, and a SPARQL query explorer. The final implementation contains 332 RDF triples covering 6 cities, 11 hotels, 8 tourist attractions, and 7 restaurants.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+\subsection{Context}
+Knowledge Graphs (KGs) have become fundamental infrastructure for semantic data management, enabling machines to understand and reason about real-world entities and their relationships. This laboratory focuses on applying KG principles to the tourism domain, specifically modeling tourism resources in Algeria.
+
+\subsection{Objectives}
+The main objectives of this practical work are:
+\begin{enumerate}
+    \item \textbf{Design an ontology (T-Box)} defining classes, properties, and constraints for e-Tourism
+    \item \textbf{Build a Knowledge Graph (A-Box)} with real Algerian tourism data
+    \item \textbf{Execute advanced SPARQL queries} utilizing FILTER, GROUP BY, aggregates, and UNION
+    \item \textbf{Develop a web interface} for KG exploration and visualization
+    \item \textbf{Integrate external data} through federated queries to Wikidata
+\end{enumerate}
+
+\subsection{Technologies Used}
+\begin{itemize}
+    \item \textbf{RDFLib}: Python library for RDF graph manipulation
+    \item \textbf{Apache Jena Fuseki}: SPARQL endpoint server
+    \item \textbf{Flask}: Python web framework for the visualization interface
+    \item \textbf{vis.js}: JavaScript library for network graph visualization
+    \item \textbf{SPARQLWrapper}: Python library for executing remote SPARQL queries
+\end{itemize}
+
+% ============================================================================
+\section{Ontology Design (T-Box)}
+% ============================================================================
+
+\subsection{Class Hierarchy}
+The ontology follows a hierarchical structure rooted in the \texttt{Place} class:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    every node/.style={draw, rounded corners, minimum width=2.5cm, minimum height=0.8cm, align=center},
+    arrow/.style={->, >=stealth, thick}
+]
+    \node (place) [fill=blue!20] {Place};
+    \node (city) [below left=1cm and 0.5cm of place, fill=red!20] {City};
+    \node (accommodation) [below=1cm of place, fill=green!20] {Accommodation};
+    \node (attraction) [below right=1cm and 0.5cm of place, fill=yellow!20] {TouristAttraction};
+    \node (hotel) [below=1cm of accommodation, fill=green!30] {Hotel};
+    \node (restaurant) [right=0.3cm of attraction, fill=orange!20] {Restaurant};
+    \node (amenity) [right=2cm of place, fill=purple!20] {Amenity};
+    
+    \draw[arrow] (city) -- (place) node[midway, left, draw=none] {\tiny subClassOf};
+    \draw[arrow] (accommodation) -- (place);
+    \draw[arrow] (attraction) -- (place);
+    \draw[arrow] (hotel) -- (accommodation);
+    \draw[arrow] (restaurant) -- (place);
+\end{tikzpicture}
+\caption{Class hierarchy of the e-Tourism ontology}
+\label{fig:class-hierarchy}
+\end{figure}
+
+\subsection{Properties}
+
+\subsubsection{Datatype Properties}
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Property} & \textbf{Domain} & \textbf{Range} \\
+\midrule
+\texttt{name} & Place & xsd:string \\
+\texttt{description} & Place & xsd:string \\
+\texttt{rating} & Place & xsd:float \\
+\texttt{priceRange} & Place & xsd:string \\
+\texttt{starRating} & Hotel & xsd:integer \\
+\texttt{amenityName} & Amenity & xsd:string \\
+\bottomrule
+\end{tabular}
+\caption{Datatype properties defined in the ontology}
+\label{tab:datatype-props}
+\end{table}
+
+\subsubsection{Object Properties}
+\begin{table}[H]
+\centering
+\begin{tabular}{llll}
+\toprule
+\textbf{Property} & \textbf{Domain} & \textbf{Range} & \textbf{Description} \\
+\midrule
+\texttt{locatedIn} & Place & City & Location relationship \\
+\texttt{nearTo} & Place & Place & Proximity relationship \\
+\texttt{hasAmenity} & Accommodation & Amenity & Available facilities \\
+\bottomrule
+\end{tabular}
+\caption{Object properties defining relationships between entities}
+\label{tab:object-props}
+\end{table}
+
+\subsection{Predefined Instances}
+The ontology includes predefined amenity instances:
+\begin{itemize}
+    \item \texttt{WiFi} -- Free WiFi
+    \item \texttt{Pool} -- Swimming Pool
+    \item \texttt{Spa} -- Spa \& Wellness
+    \item \texttt{Parking} -- Free Parking
+    \item \texttt{Restaurant\_Amenity} -- On-site Restaurant
+    \item \texttt{AirConditioning} -- Air Conditioning
+    \item \texttt{BeachAccess} -- Beach Access
+\end{itemize}
+
+% ============================================================================
+\section{Knowledge Graph Construction (A-Box)}
+% ============================================================================
+
+\subsection{Data Sources}
+The A-Box was populated with realistic tourism data for Algeria, including:
+\begin{itemize}
+    \item \textbf{6 Cities}: Algiers, Oran, Constantine, Annaba, Tlemcen, Ghardaia
+    \item \textbf{11 Hotels}: Ranging from 3-star to 5-star establishments
+    \item \textbf{8 Tourist Attractions}: UNESCO sites, historical monuments
+    \item \textbf{7 Restaurants}: Various cuisine types and price ranges
+\end{itemize}
+
+\subsection{Implementation Pipeline}
+The KG construction is automated through \texttt{kg\_pipeline.py}:
+
+\begin{lstlisting}[style=pythonstyle, caption={KG Pipeline Structure}, language=Python]
+def main():
+    # Load ontology
+    g = load_ontology("ontology/etourism_ontology.ttl")
+    
+    # Create city instances
+    create_cities(g, cities_data)
+    
+    # Create tourism entities
+    create_hotels(g, hotels_data)
+    create_attractions(g, attractions_data)
+    create_restaurants(g, restaurants_data)
+    
+    # Add proximity relationships
+    add_proximity_relations(g, proximity_data)
+    
+    # Serialize to Turtle
+    g.serialize("data/etourism_kg.ttl", format="turtle")
+\end{lstlisting}
+
+\subsection{Statistics}
+\begin{table}[H]
+\centering
+\begin{tabular}{lc}
+\toprule
+\textbf{Metric} & \textbf{Count} \\
+\midrule
+Total RDF Triples & 332 \\
+Cities & 6 \\
+Hotels & 11 \\
+Tourist Attractions & 8 \\
+Restaurants & 7 \\
+Amenity Types & 7 \\
+Proximity Relations & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Knowledge Graph statistics}
+\label{tab:kg-stats}
+\end{table}
+
+% ============================================================================
+\section{SPARQL Query Implementation}
+% ============================================================================
+
+Seven advanced SPARQL queries were implemented to demonstrate various query capabilities:
+
+\subsection{Q1: Hotels with High Ratings (FILTER)}
+\begin{lstlisting}[caption={Query filtering hotels with rating above 4.0}]
+SELECT ?hotelName ?rating ?starRating ?cityName
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :name ?hotelName ;
+           :rating ?rating ;
+           :starRating ?starRating ;
+           :locatedIn ?city .
+    ?city :name ?cityName .
+    FILTER (?rating > 4.0)
+}
+ORDER BY DESC(?rating)
+\end{lstlisting}
+
+\subsection{Q2: Entity Count by City (GROUP BY, COUNT)}
+\begin{lstlisting}[caption={Aggregating entities per city}]
+SELECT ?cityName (COUNT(?place) AS ?placeCount)
+WHERE {
+    ?place :locatedIn ?city .
+    ?city :name ?cityName .
+}
+GROUP BY ?cityName
+ORDER BY DESC(?placeCount)
+\end{lstlisting}
+
+\subsection{Q3: Average Ratings by Type (AVG, UNION)}
+\begin{lstlisting}[caption={Computing average ratings across entity types}]
+SELECT ?placeType (AVG(?rating) AS ?avgRating)
+WHERE {
+    { ?place rdf:type :Hotel ; :rating ?rating . 
+      BIND("Hotel" AS ?placeType) }
+    UNION
+    { ?place rdf:type :TouristAttraction ; :rating ?rating .
+      BIND("Attraction" AS ?placeType) }
+    UNION
+    { ?place rdf:type :Restaurant ; :rating ?rating .
+      BIND("Restaurant" AS ?placeType) }
+}
+GROUP BY ?placeType
+\end{lstlisting}
+
+\subsection{Q6: Luxury Hotels with Amenities (HAVING)}
+\begin{lstlisting}[caption={Hotels with at least 3 amenities and Luxury price range}]
+SELECT ?hotelName ?cityName ?rating 
+       (COUNT(?amenity) AS ?amenityCount)
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :name ?hotelName ;
+           :priceRange ?price ;
+           :hasAmenity ?amenity .
+    FILTER(STR(?price) = "Luxury")
+}
+GROUP BY ?hotelName ?cityName ?rating
+HAVING (COUNT(?amenity) >= 3)
+\end{lstlisting}
+
+% ============================================================================
+\section{Web Application}
+% ============================================================================
+
+A Flask-based web application was developed to provide an interactive interface for exploring the Knowledge Graph.
+
+\subsection{Architecture}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=2cm,
+    box/.style={draw, rounded corners, minimum width=3cm, minimum height=1cm, align=center},
+    arrow/.style={->, >=stealth, thick}
+]
+    \node (browser) [box, fill=blue!20] {Web Browser\\(HTML/CSS/JS)};
+    \node (flask) [box, right=2.5cm of browser, fill=green!20] {Flask Server\\(Python)};
+    \node (rdflib) [box, right=2.5cm of flask, fill=orange!20] {RDFLib\\Graph};
+    \node (wikidata) [box, below=1.5cm of flask, fill=purple!20] {Wikidata\\SPARQL};
+    
+    \draw[arrow, <->] (browser) -- (flask) node[midway, above] {REST API};
+    \draw[arrow, <->] (flask) -- (rdflib) node[midway, above] {Query};
+    \draw[arrow, <->] (flask) -- (wikidata) node[midway, right] {Federated};
+\end{tikzpicture}
+\caption{Web application architecture}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Dashboard}
+The main dashboard displays entity cards with filtering capabilities:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/dashboard.png}
+\caption{Dashboard showing hotels, attractions, and restaurants with filter options}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Amenity Filtering}
+Users can filter entities by specific amenities (WiFi, Pool, Spa, etc.):
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/filter.png}
+\caption{Filtered results showing only hotels with swimming pools}
+\label{fig:filter}
+\end{figure}
+
+\subsection{Graph Visualization}
+An interactive network graph using vis.js visualizes the KG structure:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/graph.png}
+\caption{Interactive graph visualization with entity relationships}
+\label{fig:graph}
+\end{figure}
+
+\textbf{Legend:}
+\begin{itemize}
+    \item \textcolor{red}{$\blacklozenge$} Cities (diamond shape)
+    \item \textcolor{blue}{$\bullet$} Hotels
+    \item \textcolor{green}{$\bullet$} Tourist Attractions
+    \item \textcolor{orange}{$\bullet$} Restaurants
+\end{itemize}
+
+\subsection{SPARQL Explorer}
+Users can write and execute custom SPARQL queries:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/sparql.png}
+\caption{SPARQL query interface with sample queries and result table}
+\label{fig:sparql}
+\end{figure}
+
+\subsection{Entity Detail Modal}
+Clicking on any card opens a detailed view:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{images/modal.png}
+\caption{Entity detail modal showing properties, amenities, and nearby places}
+\label{fig:modal}
+\end{figure}
+
+% ============================================================================
+\section{Federated Wikidata Integration}
+% ============================================================================
+
+\subsection{Linked Open Data}
+The application integrates with Wikidata through federated SPARQL queries, demonstrating the power of Linked Open Data. Each city is mapped to its Wikidata identifier:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{City} & \textbf{Wikidata ID} & \textbf{Retrieved Data} \\
+\midrule
+Algiers & Q3561 & Population, image, description \\
+Oran & Q231331 & Population, image, description \\
+Constantine & Q187346 & Population, image, description \\
+Annaba & Q213944 & Population, image, description \\
+Tlemcen & Q233632 & Population, image, description \\
+Ghardaia & Q17601 & Population, image, description \\
+\bottomrule
+\end{tabular}
+\caption{Wikidata mappings for Algerian cities}
+\label{tab:wikidata}
+\end{table}
+
+\subsection{Implementation}
+\begin{lstlisting}[caption={Federated SPARQL query to Wikidata}]
+SELECT ?label ?description ?population ?image
+WHERE {
+    wd:Q3561 rdfs:label ?label .
+    FILTER(LANG(?label) = "en")
+    OPTIONAL { wd:Q3561 schema:description ?description . }
+    OPTIONAL { wd:Q3561 wdt:P1082 ?population . }
+    OPTIONAL { wd:Q3561 wdt:P18 ?image . }
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{images/wikidata.png}
+\caption{Wikidata integration showing live data for Algiers (population: 2,364,230)}
+\label{fig:wikidata}
+\end{figure}
+
+% ============================================================================
+\section{RDF Entity Upload}
+% ============================================================================
+
+The application allows users to add new entities to the Knowledge Graph through a form interface. This demonstrates the full lifecycle of KG management (create, read, query).
+
+\textbf{Features:}
+\begin{itemize}
+    \item Add Hotels, Restaurants, or Tourist Attractions
+    \item Specify properties: name, description, rating, price range
+    \item Assign to cities and set star ratings for hotels
+    \item Automatic RDF triple generation and graph serialization
+\end{itemize}
+
+% ============================================================================
+\section{Project Structure}
+% ============================================================================
+
+\begin{verbatim}
+kg_tp2_etourisme/
+├── ontology/
+│   └── etourism_ontology.ttl    # T-Box (ontology)
+├── data/
+│   └── etourism_kg.ttl          # A-Box (instances)
+├── src/
+│   ├── kg_pipeline.py           # KG construction script
+│   └── sparql_executor.py       # CLI query executor
+├── queries/
+│   └── sparql_queries.rq        # 7 SPARQL queries
+├── web/
+│   ├── app.py                   # Flask application
+│   ├── templates/index.html     # HTML template
+│   └── static/
+│       ├── style.css            # Styling
+│       └── script.js            # Frontend logic
+└── requirements.txt             # Dependencies
+\end{verbatim}
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+\subsection{Achievements}
+This laboratory successfully demonstrated:
+\begin{enumerate}
+    \item Complete KG lifecycle from ontology design to web visualization
+    \item Advanced SPARQL querying with multiple operators
+    \item Linked Open Data integration through Wikidata federated queries
+    \item Interactive exploration through a modern web interface
+\end{enumerate}
+
+\subsection{Future Work}
+Potential improvements include:
+\begin{itemize}
+    \item \textbf{OWL Reasoning}: Add inference rules for automatic classification
+    \item \textbf{SHACL Validation}: Implement data quality constraints
+    \item \textbf{More LOD Sources}: Integrate DBpedia, GeoNames
+    \item \textbf{Mobile Application}: Develop a mobile-friendly interface
+\end{itemize}
+
+% ============================================================================
+% References
+% ============================================================================
+\section*{References}
+\begin{itemize}
+    \item RDFLib Documentation: \url{https://rdflib.readthedocs.io/}
+    \item SPARQL 1.1 Specification: \url{https://www.w3.org/TR/sparql11-query/}
+    \item Wikidata Query Service: \url{https://query.wikidata.org/}
+    \item Flask Documentation: \url{https://flask.palletsprojects.com/}
+    \item vis.js Network: \url{https://visjs.github.io/vis-network/}
+\end{itemize}
+
+\end{document}

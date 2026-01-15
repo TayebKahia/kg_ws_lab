@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ entity.label }} - E-Tourism KG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .resource-container {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        .resource-header {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .resource-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .resource-uri {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            word-break: break-all;
+        }
+        .resource-type {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            margin-left: 1rem;
+        }
+        .type-Hotel { background: rgba(52, 152, 219, 0.2); color: #3498db; }
+        .type-TouristAttraction { background: rgba(39, 174, 96, 0.2); color: #27ae60; }
+        .type-Restaurant { background: rgba(243, 156, 18, 0.2); color: #f39c12; }
+        .type-City { background: rgba(231, 76, 60, 0.2); color: #e74c3c; }
+        .type-Amenity { background: rgba(155, 89, 182, 0.2); color: #9b59b6; }
+        
+        .triples-section {
+            margin-bottom: 2rem;
+        }
+        .triples-section h3 {
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .triple-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            align-items: start;
+        }
+        .triple-row:last-child {
+            border-bottom: none;
+        }
+        
+        .predicate {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .object {
+            color: var(--text);
+        }
+        .object.literal {
+            color: var(--text-muted);
+        }
+        .object.literal::before {
+            content: '"';
+            color: var(--text-muted);
+        }
+        .object.literal::after {
+            content: '"';
+            color: var(--text-muted);
+        }
+        
+        .entity-link {
+            color: var(--primary);
+            text-decoration: none;
+            padding: 0.25rem 0.5rem;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+        }
+        .entity-link:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .datatype-badge {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-left: 0.5rem;
+        }
+        
+        .incoming-triple {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .incoming-arrow {
+            color: var(--text-muted);
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+        }
+        .back-link:hover {
+            color: var(--primary);
+        }
+        
+        .breadcrumb {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🗺️</span>
+            <h1>E-Tourism KG Explorer</h1>
+        </div>
+        <div class="nav-stats">
+            <span class="stat-badge">{{ stats.total_triples }} Triples</span>
+            <span class="stat-badge cities">{{ stats.cities }} Cities</span>
+            <span class="stat-badge hotels">{{ stats.hotels }} Hotels</span>
+            <span class="stat-badge attractions">{{ stats.attractions }} Attractions</span>
+            <span class="stat-badge restaurants">{{ stats.restaurants }} Restaurants</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">🏠 Home</a>
+            <span>→</span>
+            <a href="/browse">Browse</a>
+            <span>→</span>
+            <span>{{ entity.label }}</span>
+        </div>
+        
+        <div class="resource-container">
+            <div class="resource-header">
+                <h1>
+                    {{ entity.label }}
+                    {% if entity.type %}
+                    <span class="resource-type type-{{ entity.type }}">{{ entity.type }}</span>
+                    {% endif %}
+                </h1>
+                <div class="resource-uri">
+                    <strong>URI:</strong> {{ entity.fullUri }}
+                </div>
+            </div>
+            
+            <!-- Outgoing Triples (Properties) -->
+            <div class="triples-section">
+                <h3>📋 Properties ({{ entity.outgoing|length }} triples)</h3>
+                {% for triple in entity.outgoing %}
+                <div class="triple-row">
+                    <div class="predicate">{{ triple.predicate }}</div>
+                    <div class="object {% if triple.isLiteral %}literal{% endif %}">
+                        {% if triple.isLink %}
+                            <a href="/resource/{{ triple.object }}" class="entity-link">
+                                {{ triple.object }}
+                            </a>
+                        {% elif triple.isLiteral %}
+                            {{ triple.object }}
+                            {% if triple.datatype and triple.datatype != 'string' %}
+                            <span class="datatype-badge">^^{{ triple.datatype }}</span>
+                            {% endif %}
+                        {% else %}
+                            {{ triple.object }}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Incoming Triples (References) -->
+            {% if entity.incoming %}
+            <div class="triples-section">
+                <h3>🔗 Incoming Links (Referenced by {{ entity.incoming|length }} entities)</h3>
+                {% for triple in entity.incoming %}
+                <div class="incoming-triple">
+                    {% if triple.isLink %}
+                        <a href="/resource/{{ triple.subject }}" class="entity-link">
+                            {{ triple.subjectName }}
+                        </a>
+                    {% else %}
+                        <span>{{ triple.subjectName }}</span>
+                    {% endif %}
+                    <span class="incoming-arrow">→</span>
+                    <span class="predicate">{{ triple.predicate }}</span>
+                    <span class="incoming-arrow">→</span>
+                    <span>this</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/browse" class="btn-primary" style="text-decoration: none; display: inline-block;">
+                ← Browse All Entities
+            </a>
+            <a href="/" class="btn-primary" style="text-decoration: none; display: inline-block; margin-left: 1rem; background: var(--bg-hover);">
+                🏠 Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>

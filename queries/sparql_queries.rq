@@ -1,0 +1,179 @@
+# =============================================================================
+# E-TOURISM SPARQL QUERIES
+# Advanced queries demonstrating FILTER, GROUP BY, aggregates, and ORDER BY
+# =============================================================================
+
+PREFIX : <http://example.org/etourism#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# =============================================================================
+# QUERY 1: FILTER - Find hotels with rating > 4.0
+# =============================================================================
+# Purpose: Identify high-quality hotels for recommendation
+# Features: FILTER with numeric comparison
+# Expected: Hotels with ratings above 4.0 (4 out of 5 hotels)
+# -----------------------------------------------------------------------------
+
+# Q1_FILTER_HIGH_RATED_HOTELS
+SELECT ?hotelName ?rating ?starRating ?cityName
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :name ?hotelName ;
+           :rating ?rating ;
+           :starRating ?starRating ;
+           :locatedIn ?city .
+    ?city :name ?cityName .
+    FILTER (?rating > 4.0)
+}
+ORDER BY DESC(?rating)
+
+# =============================================================================
+# QUERY 2: GROUP BY + COUNT - Count accommodations per city
+# =============================================================================
+# Purpose: Analyze distribution of accommodations across cities
+# Features: GROUP BY, COUNT aggregate
+# Expected: Count of hotels in each city (Algiers: 2, Oran: 2, Constantine: 1)
+# -----------------------------------------------------------------------------
+
+# Q2_COUNT_ACCOMMODATIONS_PER_CITY
+SELECT ?cityName (COUNT(?hotel) AS ?hotelCount)
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :locatedIn ?city .
+    ?city :name ?cityName .
+}
+GROUP BY ?cityName
+ORDER BY DESC(?hotelCount)
+
+# =============================================================================
+# QUERY 3: AVG aggregate - Average rating by place type
+# =============================================================================
+# Purpose: Compare quality across different place categories
+# Features: AVG aggregate, UNION for multiple types
+# Expected: Average rating for Hotels, Attractions, Restaurants
+# -----------------------------------------------------------------------------
+
+# Q3_AVERAGE_RATING_BY_TYPE
+SELECT ?placeType (AVG(?rating) AS ?avgRating) (COUNT(?place) AS ?count)
+WHERE {
+    {
+        ?place rdf:type :Hotel ;
+               :rating ?rating .
+        BIND("Hotel" AS ?placeType)
+    }
+    UNION
+    {
+        ?place rdf:type :TouristAttraction ;
+               :rating ?rating .
+        BIND("TouristAttraction" AS ?placeType)
+    }
+    UNION
+    {
+        ?place rdf:type :Restaurant ;
+               :rating ?rating .
+        BIND("Restaurant" AS ?placeType)
+    }
+}
+GROUP BY ?placeType
+ORDER BY DESC(?avgRating)
+
+# =============================================================================
+# QUERY 4: ORDER BY - List attractions sorted by rating (descending)
+# =============================================================================
+# Purpose: Rank tourist attractions by visitor ratings
+# Features: ORDER BY DESC
+# Expected: Casbah (4.8), Sidi M'Cid Bridge (4.7), Notre Dame (4.6), Santa Cruz (4.4)
+# -----------------------------------------------------------------------------
+
+# Q4_ATTRACTIONS_SORTED_BY_RATING
+SELECT ?attractionName ?description ?rating ?cityName
+WHERE {
+    ?attraction rdf:type :TouristAttraction ;
+                :name ?attractionName ;
+                :description ?description ;
+                :rating ?rating ;
+                :locatedIn ?city .
+    ?city :name ?cityName .
+}
+ORDER BY DESC(?rating)
+
+# =============================================================================
+# QUERY 5: COMBINED - Luxury hotels with amenities in cities with attractions
+# =============================================================================
+# Purpose: Find premium hotels near tourist attractions for vacation planning
+# Features: FILTER, GROUP BY, HAVING, ORDER BY combined
+# Expected: Luxury hotels with amenity counts, ordered by rating
+# -----------------------------------------------------------------------------
+
+# Q5_LUXURY_HOTELS_WITH_AMENITIES
+SELECT ?hotelName ?cityName ?rating ?starRating (COUNT(?amenity) AS ?amenityCount)
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :name ?hotelName ;
+           :rating ?rating ;
+           :starRating ?starRating ;
+           :priceRange ?price ;
+           :locatedIn ?city ;
+           :hasAmenity ?amenity .
+    ?city :name ?cityName .
+    FILTER (?price = "Luxury"^^xsd:string)
+}
+GROUP BY ?hotelName ?cityName ?rating ?starRating
+HAVING (COUNT(?amenity) >= 3)
+ORDER BY DESC(?rating) DESC(?amenityCount)
+
+# =============================================================================
+# QUERY 6: PLACES NEAR EACH OTHER - Explore proximity relationships
+# =============================================================================
+# Purpose: Find places that are near each other for itinerary planning
+# Features: Object property traversal
+# Expected: Pairs of nearby places
+# -----------------------------------------------------------------------------
+
+# Q6_NEARBY_PLACES
+SELECT ?place1Name ?place2Name
+WHERE {
+    ?place1 :nearTo ?place2 ;
+            :name ?place1Name .
+    ?place2 :name ?place2Name .
+}
+
+# =============================================================================
+# QUERY 7: ALL PLACES IN A CITY - Complete city exploration
+# =============================================================================
+# Purpose: Get all points of interest in a specific city
+# Features: FILTER with string matching, UNION
+# Expected: All hotels, attractions, restaurants in Algiers
+# -----------------------------------------------------------------------------
+
+# Q7_ALL_PLACES_IN_ALGIERS
+SELECT ?placeName ?placeType ?rating
+WHERE {
+    ?city :name "Algiers"^^xsd:string .
+    {
+        ?place rdf:type :Hotel ;
+               :locatedIn ?city ;
+               :name ?placeName ;
+               :rating ?rating .
+        BIND("Hotel" AS ?placeType)
+    }
+    UNION
+    {
+        ?place rdf:type :TouristAttraction ;
+               :locatedIn ?city ;
+               :name ?placeName ;
+               :rating ?rating .
+        BIND("TouristAttraction" AS ?placeType)
+    }
+    UNION
+    {
+        ?place rdf:type :Restaurant ;
+               :locatedIn ?city ;
+               :name ?placeName ;
+               :rating ?rating .
+        BIND("Restaurant" AS ?placeType)
+    }
+}
+ORDER BY ?placeType DESC(?rating)

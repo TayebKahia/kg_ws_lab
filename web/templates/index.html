@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Tourism Knowledge Graph Explorer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🗺️</span>
+            <h1>E-Tourism KG Explorer</h1>
+        </div>
+        <div class="nav-stats">
+            <span class="stat-badge">{{ stats.total_triples }} Triples</span>
+            <span class="stat-badge cities">{{ stats.cities }} Cities</span>
+            <span class="stat-badge hotels">{{ stats.hotels }} Hotels</span>
+            <span class="stat-badge attractions">{{ stats.attractions }} Attractions</span>
+            <span class="stat-badge restaurants">{{ stats.restaurants }} Restaurants</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="tab-btn" data-tab="graph">🕸️ Graph View</button>
+            <button class="tab-btn" data-tab="sparql">🔍 SPARQL Explorer</button>
+            <button class="tab-btn" data-tab="wikidata">🌐 Wikidata</button>
+            <button class="tab-btn" data-tab="addEntity">➕ Add Entity</button>
+            <a href="/browse" class="tab-btn" style="text-decoration: none;">📚 Browse URIs</a>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="filters">
+                <select id="cityFilter">
+                    <option value="">All Cities</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="hotels">Hotels</option>
+                    <option value="attractions">Attractions</option>
+                    <option value="restaurants">Restaurants</option>
+                </select>
+                <select id="priceFilter">
+                    <option value="">All Prices</option>
+                    <option value="Budget">Budget</option>
+                    <option value="Mid-Range">Mid-Range</option>
+                    <option value="Luxury">Luxury</option>
+                </select>
+                <select id="amenityFilter">
+                    <option value="">All Amenities</option>
+                    <option value="WiFi">WiFi</option>
+                    <option value="Pool">Pool</option>
+                    <option value="Spa">Spa</option>
+                    <option value="Parking">Parking</option>
+                    <option value="Restaurant">Restaurant</option>
+                    <option value="Beach">Beach Access</option>
+                    <option value="Air">Air Conditioning</option>
+                </select>
+            </div>
+            <div class="cards-container" id="cardsContainer"></div>
+        </div>
+
+        <!-- Graph Tab -->
+        <div id="graph" class="tab-content">
+            <div class="graph-legend">
+                <span class="legend-item"><span class="dot city"></span> Cities</span>
+                <span class="legend-item"><span class="dot hotel"></span> Hotels</span>
+                <span class="legend-item"><span class="dot attraction"></span> Attractions</span>
+                <span class="legend-item"><span class="dot restaurant"></span> Restaurants</span>
+            </div>
+            <div id="graphContainer"></div>
+        </div>
+
+        <!-- SPARQL Tab -->
+        <div id="sparql" class="tab-content">
+            <div class="sparql-container">
+                <div class="query-section">
+                    <h3>SPARQL Query</h3>
+                    <textarea id="sparqlQuery" placeholder="Enter your SPARQL query here...">PREFIX : <http://example.org/etourism#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+SELECT ?name ?rating ?city
+WHERE {
+    ?hotel rdf:type :Hotel ;
+           :name ?name ;
+           :rating ?rating ;
+           :locatedIn/:name ?city .
+}
+ORDER BY DESC(?rating)
+LIMIT 10</textarea>
+                    <div class="query-buttons">
+                        <button id="runQuery" class="btn-primary">▶ Run Query</button>
+                        <select id="sampleQueries">
+                            <option value="">Load Sample Query...</option>
+                            <option value="q1">Q1: Hotels with rating > 4</option>
+                            <option value="q2">Q2: Count by city</option>
+                            <option value="q3">Q3: Average ratings by type</option>
+                            <option value="q4">Q4: Top attractions</option>
+                            <option value="q5">Q5: Nearby places</option>
+                            <option value="q6">Q6: Luxury hotels with amenities</option>
+                            <option value="q7">Q7: All places in Algiers</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="results-section">
+                    <h3>Results <span id="resultCount"></span></h3>
+                    <div id="queryResults" class="results-table">
+                        <p class="placeholder">Run a query to see results</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wikidata Tab -->
+        <div id="wikidata" class="tab-content">
+            <div class="wikidata-container">
+                <h3>🌐 Federated Wikidata Queries</h3>
+                <p class="description">Fetch live data from Wikidata to enrich your knowledge graph with population, images, and more.</p>
+                
+                <div class="city-buttons">
+                    <button class="city-btn" data-city="Algiers">Algiers</button>
+                    <button class="city-btn" data-city="Oran">Oran</button>
+                    <button class="city-btn" data-city="Constantine">Constantine</button>
+                    <button class="city-btn" data-city="Annaba">Annaba</button>
+                    <button class="city-btn" data-city="Tlemcen">Tlemcen</button>
+                    <button class="city-btn" data-city="Ghardaia">Ghardaia</button>
+                </div>
+                
+                <div id="wikidataResult" class="wikidata-result">
+                    <p class="placeholder">Select a city to fetch data from Wikidata</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Entity Tab -->
+        <div id="addEntity" class="tab-content">
+            <div class="add-entity-container">
+                <h3>➕ Add New Entity to Knowledge Graph</h3>
+                <p class="description">Create new RDF triples by adding hotels, attractions, or restaurants.</p>
+                
+                <form id="addEntityForm" class="entity-form">
+                    <div class="form-group">
+                        <label>Entity Type *</label>
+                        <select id="entityType" required>
+                            <option value="">Select type...</option>
+                            <option value="Hotel">Hotel</option>
+                            <option value="TouristAttraction">Tourist Attraction</option>
+                            <option value="Restaurant">Restaurant</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Entity ID * (no spaces)</label>
+                        <input type="text" id="entityId" placeholder="e.g. HotelParis" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" id="entityName" placeholder="e.g. Hotel Paris" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="entityDescription" placeholder="Describe this place..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Rating (0-5)</label>
+                            <input type="number" id="entityRating" min="0" max="5" step="0.1" placeholder="4.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Price Range</label>
+                            <select id="entityPrice">
+                                <option value="">Select...</option>
+                                <option value="Budget">Budget</option>
+                                <option value="Mid-Range">Mid-Range</option>
+                                <option value="Luxury">Luxury</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City</label>
+                            <select id="entityCity">
+                                <option value="">Select city...</option>
+                                <option value="Algiers">Algiers</option>
+                                <option value="Oran">Oran</option>
+                                <option value="Constantine">Constantine</option>
+                                <option value="Annaba">Annaba</option>
+                                <option value="Tlemcen">Tlemcen</option>
+                                <option value="Ghardaia">Ghardaia</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="starRatingGroup" style="display: none;">
+                            <label>Star Rating (Hotels only)</label>
+                            <select id="entityStarRating">
+                                <option value="">Select...</option>
+                                <option value="1">⭐ 1 Star</option>
+                                <option value="2">⭐⭐ 2 Stars</option>
+                                <option value="3">⭐⭐⭐ 3 Stars</option>
+                                <option value="4">⭐⭐⭐⭐ 4 Stars</option>
+                                <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">➕ Add to Knowledge Graph</button>
+                </form>
+                
+                <div id="addEntityResult"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Entity Detail Modal -->
+    <div id="entityModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <div id="entityModalBody">
+                <!-- Content loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

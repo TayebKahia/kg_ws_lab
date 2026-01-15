@@ -1,0 +1,393 @@
+@prefix etourism: <http://example.org/etourism#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/etourism> a owl:Ontology ;
+    rdfs:label "E-Tourism Ontology"@en ;
+    rdfs:comment "Ontology for e-Tourism knowledge graph covering places, accommodations, and attractions in Algeria."@en .
+
+etourism:HotelElDjazair a etourism:Hotel ;
+    etourism:description "Historic 5-star luxury hotel in the heart of Algiers, formerly known as Hotel St. George."^^xsd:string ;
+    etourism:hasAmenity etourism:Parking,
+        etourism:Pool,
+        etourism:Restaurant_Amenity,
+        etourism:Spa,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "Hotel El Djazair"^^xsd:string ;
+    etourism:nearTo etourism:Casbah ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.7"^^xsd:float ;
+    etourism:starRating 5 .
+
+etourism:HotelLesZianides a etourism:Hotel ;
+    etourism:description "Charming hotel in Tlemcen old town, near historic mosques and souks."^^xsd:string ;
+    etourism:hasAmenity etourism:Parking,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Tlemcen ;
+    etourism:name "Hotel Les Zianides"^^xsd:string ;
+    etourism:nearTo etourism:GrandeMosqueeTlemcen ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.2"^^xsd:float ;
+    etourism:starRating 3 .
+
+etourism:HotelMZab a etourism:Hotel ;
+    etourism:description "Traditional guesthouse in Ghardaia with authentic Mozabite hospitality."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Ghardaia ;
+    etourism:name "Hotel M'Zab"^^xsd:string ;
+    etourism:nearTo etourism:MZabValley ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float ;
+    etourism:starRating 3 .
+
+etourism:HotelRenaissance a etourism:Hotel ;
+    etourism:description "Luxury hotel with traditional Andalusian architecture and modern amenities."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Pool,
+        etourism:Restaurant_Amenity,
+        etourism:Spa,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Tlemcen ;
+    etourism:name "Hotel Renaissance Tlemcen"^^xsd:string ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float ;
+    etourism:starRating 5 .
+
+etourism:HotelRoyalOran a etourism:Hotel ;
+    etourism:description "Elegant hotel in Oran city center with panoramic sea views."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Parking,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Oran ;
+    etourism:name "Hotel Royal Oran"^^xsd:string ;
+    etourism:nearTo etourism:LesTerrassesOran ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.2"^^xsd:float ;
+    etourism:starRating 4 .
+
+etourism:HotelSabri a etourism:Hotel ;
+    etourism:description "Beachfront resort in Annaba offering direct beach access and water sports."^^xsd:string ;
+    etourism:hasAmenity etourism:BeachAccess,
+        etourism:Parking,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Annaba ;
+    etourism:name "Hotel Sabri"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.0"^^xsd:float ;
+    etourism:starRating 3 .
+
+etourism:HotelSeybouse a etourism:Hotel ;
+    etourism:description "Modern 4-star hotel in Annaba with Mediterranean views and business facilities."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Parking,
+        etourism:Pool,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Annaba ;
+    etourism:name "Hotel Seybouse International"^^xsd:string ;
+    etourism:nearTo etourism:HippoRegius ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.1"^^xsd:float ;
+    etourism:starRating 4 .
+
+etourism:LePalaisConstantine a etourism:Restaurant ;
+    etourism:description "Fine dining in a historic palace setting overlooking Constantine."^^xsd:string ;
+    etourism:locatedIn etourism:Constantine ;
+    etourism:name "Le Palais du Bey"^^xsd:string ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.6"^^xsd:float .
+
+etourism:MarriottConstantine a etourism:Hotel ;
+    etourism:description "Premium hotel overlooking the famous bridges of Constantine."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Parking,
+        etourism:Restaurant_Amenity,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Constantine ;
+    etourism:name "Marriott Constantine"^^xsd:string ;
+    etourism:nearTo etourism:SidiBouMedieneBridge ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float ;
+    etourism:starRating 4 .
+
+etourism:RestaurantBeniIsguen a etourism:Restaurant ;
+    etourism:description "Traditional Mozabite cuisine in the heart of the M'Zab Valley."^^xsd:string ;
+    etourism:locatedIn etourism:Ghardaia ;
+    etourism:name "Restaurant Beni Isguen"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float .
+
+etourism:RestaurantDarDiaf a etourism:Restaurant ;
+    etourism:description "Traditional Tlemcen cuisine in a restored Ottoman house with courtyard."^^xsd:string ;
+    etourism:locatedIn etourism:Tlemcen ;
+    etourism:name "Dar Diaf"^^xsd:string ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.4"^^xsd:float .
+
+etourism:RestaurantElDjenina a etourism:Restaurant ;
+    etourism:description "Traditional Algerian cuisine in a beautiful garden setting near the Casbah."^^xsd:string ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "El Djenina"^^xsd:string ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float .
+
+etourism:RestaurantElHouria a etourism:Restaurant ;
+    etourism:description "Popular local restaurant serving couscous and traditional Algerian dishes."^^xsd:string ;
+    etourism:locatedIn etourism:Oran ;
+    etourism:name "El Houria"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.1"^^xsd:float .
+
+etourism:RestaurantLaCornicheAnnaba a etourism:Restaurant ;
+    etourism:description "Seafood restaurant on Annaba's corniche with fresh catches and sunset views."^^xsd:string ;
+    etourism:locatedIn etourism:Annaba ;
+    etourism:name "La Corniche"^^xsd:string ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.2"^^xsd:float .
+
+etourism:SheratonOran a etourism:Hotel ;
+    etourism:description "International chain hotel with beach access and modern amenities."^^xsd:string ;
+    etourism:hasAmenity etourism:BeachAccess,
+        etourism:Pool,
+        etourism:Restaurant_Amenity,
+        etourism:Spa,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Oran ;
+    etourism:name "Sheraton Oran"^^xsd:string ;
+    etourism:nearTo etourism:SantaCruzFort ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float ;
+    etourism:starRating 5 .
+
+etourism:SofitelAlgiers a etourism:Hotel ;
+    etourism:description "Modern luxury hotel with stunning bay views and international standards."^^xsd:string ;
+    etourism:hasAmenity etourism:AirConditioning,
+        etourism:Pool,
+        etourism:Restaurant_Amenity,
+        etourism:Spa,
+        etourism:WiFi ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "Sofitel Algiers Hamma Garden"^^xsd:string ;
+    etourism:nearTo etourism:NotreDameAfrique ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.6"^^xsd:float ;
+    etourism:starRating 5 .
+
+etourism:TestHotel123 a etourism:Hotel ;
+    etourism:description "A test hotel for demo"^^xsd:string ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "Test Hotel Demo"^^xsd:string ;
+    etourism:priceRange "Luxury"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float .
+
+etourism:amenityName a owl:DatatypeProperty ;
+    rdfs:label "amenity name"@en ;
+    rdfs:comment "The name of the amenity or service."@en ;
+    rdfs:domain etourism:Amenity ;
+    rdfs:range xsd:string .
+
+etourism:description a owl:DatatypeProperty ;
+    rdfs:label "description"@en ;
+    rdfs:comment "A textual description of the place."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range xsd:string .
+
+etourism:hasAmenity a owl:ObjectProperty ;
+    rdfs:label "has amenity"@en ;
+    rdfs:comment "Indicates that an accommodation provides a specific amenity."@en ;
+    rdfs:domain etourism:Accommodation ;
+    rdfs:range etourism:Amenity .
+
+etourism:locatedIn a owl:ObjectProperty ;
+    rdfs:label "located in"@en ;
+    rdfs:comment "Indicates that a place is geographically located within a city."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range etourism:City .
+
+etourism:name a owl:DatatypeProperty ;
+    rdfs:label "name"@en ;
+    rdfs:comment "The official name of the place."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range xsd:string .
+
+etourism:nearTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "near to"@en ;
+    rdfs:comment "Indicates that two places are in close proximity to each other."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range etourism:Place .
+
+etourism:priceRange a owl:DatatypeProperty ;
+    rdfs:label "price range"@en ;
+    rdfs:comment "Price category: Budget, Mid-Range, or Luxury."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range xsd:string .
+
+etourism:rating a owl:DatatypeProperty ;
+    rdfs:label "rating"@en ;
+    rdfs:comment "User rating on a scale of 0.0 to 5.0."@en ;
+    rdfs:domain etourism:Place ;
+    rdfs:range xsd:float .
+
+etourism:starRating a owl:DatatypeProperty ;
+    rdfs:label "star rating"@en ;
+    rdfs:comment "Hotel star classification from 1 to 5."@en ;
+    rdfs:domain etourism:Hotel ;
+    rdfs:range xsd:integer .
+
+etourism:Casbah a etourism:TouristAttraction ;
+    etourism:description "UNESCO World Heritage Site. Historic citadel with Ottoman palaces and winding streets."^^xsd:string ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "Casbah of Algiers"^^xsd:string ;
+    etourism:nearTo etourism:NotreDameAfrique ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.8"^^xsd:float .
+
+etourism:GrandeMosqueeTlemcen a etourism:TouristAttraction ;
+    etourism:description "12th century Almoravid mosque, masterpiece of Islamic architecture in the Maghreb."^^xsd:string ;
+    etourism:locatedIn etourism:Tlemcen ;
+    etourism:name "Grande Mosquée de Tlemcen"^^xsd:string ;
+    etourism:nearTo etourism:MansourahRuins ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.7"^^xsd:float .
+
+etourism:HippoRegius a etourism:TouristAttraction ;
+    etourism:description "Ancient Roman ruins and basilica of Saint Augustine, one of Africa's most important archaeological sites."^^xsd:string ;
+    etourism:locatedIn etourism:Annaba ;
+    etourism:name "Hippo Regius Ruins"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float .
+
+etourism:LesTerrassesOran a etourism:Restaurant ;
+    etourism:description "Mediterranean seafood restaurant with stunning sea views in Oran."^^xsd:string ;
+    etourism:locatedIn etourism:Oran ;
+    etourism:name "Les Terrasses"^^xsd:string ;
+    etourism:priceRange "Mid-Range"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float .
+
+etourism:MZabValley a etourism:TouristAttraction ;
+    etourism:description "UNESCO World Heritage Site featuring five fortified cities with unique Ibadi architecture."^^xsd:string ;
+    etourism:locatedIn etourism:Ghardaia ;
+    etourism:name "M'Zab Valley"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.9"^^xsd:float .
+
+etourism:MansourahRuins a etourism:TouristAttraction ;
+    etourism:description "Medieval fortified city ruins with impressive minaret from the Marinid dynasty."^^xsd:string ;
+    etourism:locatedIn etourism:Tlemcen ;
+    etourism:name "Mansourah Ruins"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float .
+
+etourism:SantaCruzFort a etourism:TouristAttraction ;
+    etourism:description "Spanish fortress offering panoramic views of Oran and the Mediterranean."^^xsd:string ;
+    etourism:locatedIn etourism:Oran ;
+    etourism:name "Santa Cruz Fort"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.4"^^xsd:float .
+
+etourism:SidiBouMedieneBridge a etourism:TouristAttraction ;
+    etourism:description "Spectacular suspension bridge over the Rhumel Gorge, symbol of Constantine."^^xsd:string ;
+    etourism:locatedIn etourism:Constantine ;
+    etourism:name "Sidi M'Cid Bridge"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.7"^^xsd:float .
+
+etourism:Accommodation a owl:Class ;
+    rdfs:label "Accommodation"@en ;
+    rdfs:comment "Abstract class for any type of lodging or accommodation service."@en ;
+    rdfs:subClassOf etourism:Place .
+
+etourism:BeachAccess a etourism:Amenity ;
+    etourism:amenityName "Beach Access"^^xsd:string .
+
+etourism:NotreDameAfrique a etourism:TouristAttraction ;
+    etourism:description "Iconic basilica overlooking the Bay of Algiers, built in Neo-Byzantine style."^^xsd:string ;
+    etourism:locatedIn etourism:Algiers ;
+    etourism:name "Notre Dame d'Afrique"^^xsd:string ;
+    etourism:priceRange "Budget"^^xsd:string ;
+    etourism:rating "4.6"^^xsd:float .
+
+etourism:Constantine a etourism:City ;
+    etourism:description "City of bridges, built on a dramatic gorge. One of the oldest cities in the world."^^xsd:string ;
+    etourism:name "Constantine"^^xsd:string ;
+    etourism:rating "4.4"^^xsd:float .
+
+etourism:Ghardaia a etourism:City ;
+    etourism:description "UNESCO World Heritage oasis city in the M'Zab Valley, known for unique Mozabite architecture."^^xsd:string ;
+    etourism:name "Ghardaia"^^xsd:string ;
+    etourism:rating "4.6"^^xsd:float .
+
+etourism:Annaba a etourism:City ;
+    etourism:description "Coastal city in northeastern Algeria, known for beautiful beaches and Roman ruins of Hippo Regius."^^xsd:string ;
+    etourism:name "Annaba"^^xsd:string ;
+    etourism:rating "4.2"^^xsd:float .
+
+etourism:Spa a etourism:Amenity ;
+    etourism:amenityName "Spa & Wellness"^^xsd:string .
+
+etourism:Oran a etourism:City ;
+    etourism:description "Second largest city in Algeria, famous for Rai music and Spanish colonial architecture."^^xsd:string ;
+    etourism:name "Oran"^^xsd:string ;
+    etourism:rating "4.3"^^xsd:float .
+
+etourism:Pool a etourism:Amenity ;
+    etourism:amenityName "Swimming Pool"^^xsd:string .
+
+etourism:Tlemcen a etourism:City ;
+    etourism:description "Historic city in northwestern Algeria, center of Islamic art and architecture with stunning mosques."^^xsd:string ;
+    etourism:name "Tlemcen"^^xsd:string ;
+    etourism:rating "4.4"^^xsd:float .
+
+etourism:AirConditioning a etourism:Amenity ;
+    etourism:amenityName "Air Conditioning"^^xsd:string .
+
+etourism:Algiers a etourism:City ;
+    etourism:description "Capital city of Algeria, located on the Mediterranean coast. Known for its white buildings and rich history."^^xsd:string ;
+    etourism:name "Algiers"^^xsd:string ;
+    etourism:rating "4.5"^^xsd:float .
+
+etourism:Parking a etourism:Amenity ;
+    etourism:amenityName "Free Parking"^^xsd:string .
+
+etourism:City a owl:Class ;
+    rdfs:label "City"@en ;
+    rdfs:comment "A city or municipality that can contain other places."@en ;
+    rdfs:subClassOf etourism:Place .
+
+etourism:Restaurant a owl:Class ;
+    rdfs:label "Restaurant"@en ;
+    rdfs:comment "A dining establishment serving food and beverages."@en ;
+    rdfs:subClassOf etourism:Place .
+
+etourism:TouristAttraction a owl:Class ;
+    rdfs:label "Tourist Attraction"@en ;
+    rdfs:comment "A point of interest that attracts tourists and visitors."@en ;
+    rdfs:subClassOf etourism:Place .
+
+etourism:Amenity a owl:Class ;
+    rdfs:label "Amenity"@en ;
+    rdfs:comment "A feature or service provided by an accommodation."@en .
+
+etourism:Restaurant_Amenity a etourism:Amenity ;
+    etourism:amenityName "On-site Restaurant"^^xsd:string .
+
+etourism:WiFi a etourism:Amenity ;
+    etourism:amenityName "Free WiFi"^^xsd:string .
+
+etourism:Place a owl:Class ;
+    rdfs:label "Place"@en ;
+    rdfs:comment "Base class for all geographic locations and points of interest."@en .
+
+etourism:Hotel a owl:Class ;
+    rdfs:label "Hotel"@en ;
+    rdfs:comment "A hotel establishment with star classification."@en ;
+    rdfs:subClassOf etourism:Accommodation .
+

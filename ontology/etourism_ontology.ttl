@@ -1,0 +1,166 @@
+@prefix : <http://example.org/etourism#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# =============================================================================
+# E-TOURISM ONTOLOGY (T-Box)
+# TP2 - Knowledge Graph Engineering
+# =============================================================================
+# This ontology models the e-Tourism domain for Algeria, covering places,
+# accommodations, tourist attractions, and restaurants.
+# 
+# Design Principles:
+# - Hierarchical class structure for extensibility
+# - Clear separation of T-Box (schema) and A-Box (instances)
+# - Semantic properties with domain/range constraints
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# ONTOLOGY DECLARATION
+# -----------------------------------------------------------------------------
+
+<http://example.org/etourism> a owl:Ontology ;
+    rdfs:label "E-Tourism Ontology"@en ;
+    rdfs:comment "Ontology for e-Tourism knowledge graph covering places, accommodations, and attractions in Algeria."@en .
+
+# -----------------------------------------------------------------------------
+# CLASS HIERARCHY
+# -----------------------------------------------------------------------------
+
+# Base class for all geographic entities
+:Place a owl:Class ;
+    rdfs:label "Place"@en ;
+    rdfs:comment "Base class for all geographic locations and points of interest."@en .
+
+# City - administrative unit containing other places
+:City a owl:Class ;
+    rdfs:subClassOf :Place ;
+    rdfs:label "City"@en ;
+    rdfs:comment "A city or municipality that can contain other places."@en .
+
+# Accommodation - abstract class for lodging
+:Accommodation a owl:Class ;
+    rdfs:subClassOf :Place ;
+    rdfs:label "Accommodation"@en ;
+    rdfs:comment "Abstract class for any type of lodging or accommodation service."@en .
+
+# Hotel - specific type of accommodation with star ratings
+:Hotel a owl:Class ;
+    rdfs:subClassOf :Accommodation ;
+    rdfs:label "Hotel"@en ;
+    rdfs:comment "A hotel establishment with star classification."@en .
+
+# TouristAttraction - points of interest for visitors
+:TouristAttraction a owl:Class ;
+    rdfs:subClassOf :Place ;
+    rdfs:label "Tourist Attraction"@en ;
+    rdfs:comment "A point of interest that attracts tourists and visitors."@en .
+
+# Restaurant - dining establishments
+:Restaurant a owl:Class ;
+    rdfs:subClassOf :Place ;
+    rdfs:label "Restaurant"@en ;
+    rdfs:comment "A dining establishment serving food and beverages."@en .
+
+# Amenity - features and services
+:Amenity a owl:Class ;
+    rdfs:label "Amenity"@en ;
+    rdfs:comment "A feature or service provided by an accommodation."@en .
+
+# -----------------------------------------------------------------------------
+# DATATYPE PROPERTIES
+# -----------------------------------------------------------------------------
+
+# name - required identifier for all places
+:name a owl:DatatypeProperty ;
+    rdfs:domain :Place ;
+    rdfs:range xsd:string ;
+    rdfs:label "name"@en ;
+    rdfs:comment "The official name of the place."@en .
+
+# description - textual description
+:description a owl:DatatypeProperty ;
+    rdfs:domain :Place ;
+    rdfs:range xsd:string ;
+    rdfs:label "description"@en ;
+    rdfs:comment "A textual description of the place."@en .
+
+# rating - user rating from 0 to 5
+:rating a owl:DatatypeProperty ;
+    rdfs:domain :Place ;
+    rdfs:range xsd:float ;
+    rdfs:label "rating"@en ;
+    rdfs:comment "User rating on a scale of 0.0 to 5.0."@en .
+
+# priceRange - budget category
+:priceRange a owl:DatatypeProperty ;
+    rdfs:domain :Place ;
+    rdfs:range xsd:string ;
+    rdfs:label "price range"@en ;
+    rdfs:comment "Price category: Budget, Mid-Range, or Luxury."@en .
+
+# starRating - hotel classification (1-5 stars)
+:starRating a owl:DatatypeProperty ;
+    rdfs:domain :Hotel ;
+    rdfs:range xsd:integer ;
+    rdfs:label "star rating"@en ;
+    rdfs:comment "Hotel star classification from 1 to 5."@en .
+
+# amenityName - name of an amenity
+:amenityName a owl:DatatypeProperty ;
+    rdfs:domain :Amenity ;
+    rdfs:range xsd:string ;
+    rdfs:label "amenity name"@en ;
+    rdfs:comment "The name of the amenity or service."@en .
+
+# -----------------------------------------------------------------------------
+# OBJECT PROPERTIES
+# -----------------------------------------------------------------------------
+
+# locatedIn - geographic containment relationship
+:locatedIn a owl:ObjectProperty ;
+    rdfs:domain :Place ;
+    rdfs:range :City ;
+    rdfs:label "located in"@en ;
+    rdfs:comment "Indicates that a place is geographically located within a city."@en .
+
+# nearTo - proximity relationship (symmetric)
+:nearTo a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:domain :Place ;
+    rdfs:range :Place ;
+    rdfs:label "near to"@en ;
+    rdfs:comment "Indicates that two places are in close proximity to each other."@en .
+
+# hasAmenity - accommodation features
+:hasAmenity a owl:ObjectProperty ;
+    rdfs:domain :Accommodation ;
+    rdfs:range :Amenity ;
+    rdfs:label "has amenity"@en ;
+    rdfs:comment "Indicates that an accommodation provides a specific amenity."@en .
+
+# -----------------------------------------------------------------------------
+# PREDEFINED AMENITY INSTANCES
+# -----------------------------------------------------------------------------
+
+:WiFi a :Amenity ;
+    :amenityName "Free WiFi"^^xsd:string .
+
+:Pool a :Amenity ;
+    :amenityName "Swimming Pool"^^xsd:string .
+
+:Spa a :Amenity ;
+    :amenityName "Spa & Wellness"^^xsd:string .
+
+:Parking a :Amenity ;
+    :amenityName "Free Parking"^^xsd:string .
+
+:Restaurant_Amenity a :Amenity ;
+    :amenityName "On-site Restaurant"^^xsd:string .
+
+:AirConditioning a :Amenity ;
+    :amenityName "Air Conditioning"^^xsd:string .
+
+:BeachAccess a :Amenity ;
+    :amenityName "Beach Access"^^xsd:string .

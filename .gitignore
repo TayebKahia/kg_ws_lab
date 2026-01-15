@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+*.log
+*.tmp
+
+# Fuseki download
+fuseki.zip
+apache-jena-fuseki-*/
+
+# Report build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.pdf

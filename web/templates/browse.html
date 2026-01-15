@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Entities - E-Tourism KG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .browse-container {
+            background: var(--bg-card);
+            border-radius: 1rem;
+            padding: 2rem;
+        }
+        .browse-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .browse-header h2 {
+            margin: 0;
+        }
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .search-input {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--bg);
+            color: var(--text);
+            width: 300px;
+        }
+        
+        .entity-groups {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .entity-group {
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+        .group-header {
+            background: var(--bg);
+            padding: 0.75rem 1rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .group-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+        }
+        
+        .entity-list {
+            padding: 0.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.5rem;
+        }
+        .entity-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border-radius: 0.5rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+        .entity-item:hover {
+            background: var(--bg-hover);
+            transform: translateX(5px);
+        }
+        .entity-icon {
+            font-size: 1.25rem;
+        }
+        .entity-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .entity-name {
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .entity-uri {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .entity-arrow {
+            color: var(--text-muted);
+        }
+        
+        .type-City .entity-icon { color: #e74c3c; }
+        .type-Hotel .entity-icon { color: #3498db; }
+        .type-TouristAttraction .entity-icon { color: #27ae60; }
+        .type-Restaurant .entity-icon { color: #f39c12; }
+        .type-Amenity .entity-icon { color: #9b59b6; }
+        
+        .no-results {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+        
+        .breadcrumb {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="logo">🗺️</span>
+            <h1>E-Tourism KG Explorer</h1>
+        </div>
+        <div class="nav-stats">
+            <span class="stat-badge">{{ stats.total_triples }} Triples</span>
+            <span class="stat-badge cities">{{ stats.cities }} Cities</span>
+            <span class="stat-badge hotels">{{ stats.hotels }} Hotels</span>
+            <span class="stat-badge attractions">{{ stats.attractions }} Attractions</span>
+            <span class="stat-badge restaurants">{{ stats.restaurants }} Restaurants</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="/">🏠 Home</a>
+            <span>→</span>
+            <span>Browse Entities</span>
+        </div>
+        
+        <div class="browse-container">
+            <div class="browse-header">
+                <h2>📚 Browse All Entities</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" class="search-input" 
+                           placeholder="Search entities..." oninput="filterEntities()">
+                </div>
+            </div>
+            
+            <div class="entity-groups" id="entityGroups">
+                {% set icons = {'City': '🏙️', 'Hotel': '🏨', 'TouristAttraction': '🏛️', 'Restaurant': '🍽️', 'Amenity': '✨'} %}
+                {% set colors = {'City': 'red', 'Hotel': 'blue', 'TouristAttraction': 'green', 'Restaurant': 'orange', 'Amenity': 'purple'} %}
+                
+                {% for type in ['City', 'Hotel', 'TouristAttraction', 'Restaurant', 'Amenity'] %}
+                {% set type_entities = entities | selectattr('type', 'equalto', type) | list %}
+                {% if type_entities %}
+                <div class="entity-group" data-type="{{ type }}">
+                    <div class="group-header">
+                        <span>{{ icons[type] }} {{ type }}{% if type == 'TouristAttraction' %}s{% elif type != 'Amenity' %}s{% endif %}</span>
+                        <span class="group-count">{{ type_entities | length }}</span>
+                    </div>
+                    <div class="entity-list">
+                        {% for entity in type_entities %}
+                        <a href="/resource/{{ entity.uri }}" class="entity-item type-{{ entity.type }}" 
+                           data-name="{{ entity.name|lower }}" data-uri="{{ entity.uri|lower }}">
+                            <span class="entity-icon">{{ icons[entity.type] }}</span>
+                            <div class="entity-info">
+                                <div class="entity-name">{{ entity.name }}</div>
+                                <div class="entity-uri">{{ entity.uri }}</div>
+                            </div>
+                            <span class="entity-arrow">→</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            
+            <div id="noResults" class="no-results" style="display: none;">
+                No entities match your search.
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/" class="btn-primary" style="text-decoration: none; display: inline-block;">
+                ← Back to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        function filterEntities() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.entity-item');
+            const groups = document.querySelectorAll('.entity-group');
+            let anyVisible = false;
+            
+            items.forEach(item => {
+                const name = item.dataset.name;
+                const uri = item.dataset.uri;
+                const matches = name.includes(query) || uri.includes(query);
+                item.style.display = matches ? 'flex' : 'none';
+                if (matches) anyVisible = true;
+            });
+            
+            // Hide empty groups
+            groups.forEach(group => {
+                const visibleItems = group.querySelectorAll('.entity-item[style="display: flex;"]');
+                group.style.display = visibleItems.length > 0 || query === '' ? 'block' : 'none';
+            });
+            
+            document.getElementById('noResults').style.display = anyVisible || query === '' ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
